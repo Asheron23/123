@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>战国百家争鸣 - 君主治国模拟器</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+        background: linear-gradient(135deg, #2c1810, #8b4513);
+        color: #f4e4c1;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 15px;
+        border: 2px solid #d4af37;
+      }
+
+      .header h1 {
+        font-size: 2.5em;
+        color: #d4af37;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        font-size: 1.2em;
+        color: #f4e4c1;
+      }
+
+      .game-area {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .resources-panel {
+        background: rgba(0, 0, 0, 0.4);
+        padding: 20px;
+        border-radius: 10px;
+        border: 1px solid #8b4513;
+      }
+
+      .resources-panel h3 {
+        color: #d4af37;
+        margin-bottom: 15px;
+        text-align: center;
+      }
+
+      .resource-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        padding: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 5px;
+      }
+
+      .philosophy-panel {
+        background: rgba(0, 0, 0, 0.4);
+        padding: 20px;
+        border-radius: 10px;
+        border: 1px solid #8b4513;
+        margin-top: 20px;
+      }
+
+      .philosophy-item {
+        margin-bottom: 8px;
+        padding: 5px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 3px;
+      }
+
+      .scenario-panel {
+        background: rgba(0, 0, 0, 0.4);
+        padding: 25px;
+        border-radius: 10px;
+        border: 1px solid #8b4513;
+      }
+
+      .scenario-title {
+        color: #d4af37;
+        font-size: 1.5em;
+        margin-bottom: 15px;
+        text-align: center;
+      }
+
+      .scenario-description {
+        margin-bottom: 20px;
+        line-height: 1.6;
+        font-size: 1.1em;
+      }
+
+      .options {
+        display: grid;
+        gap: 10px;
+      }
+
+      .option {
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid transparent;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 1em;
+      }
+
+      .option:hover {
+        background: rgba(212, 175, 55, 0.2);
+        border-color: #d4af37;
+        transform: translateY(-2px);
+      }
+
+      .option.selected {
+        background: rgba(212, 175, 55, 0.3);
+        border-color: #d4af37;
+      }
+
+      .consequence {
+        margin-top: 15px;
+        padding: 10px;
+        background: rgba(0, 100, 0, 0.3);
+        border-radius: 5px;
+        font-size: 0.9em;
+        display: none;
+      }
+
+      .consequence.show {
+        display: block;
+      }
+
+      .next-button {
+        background: linear-gradient(45deg, #d4af37, #b8860b);
+        color: #2c1810;
+        border: none;
+        padding: 12px 30px;
+        font-size: 1.1em;
+        border-radius: 25px;
+        cursor: pointer;
+        margin-top: 20px;
+        transition: all 0.3s ease;
+        font-weight: bold;
+      }
+
+      .next-button:hover {
+        background: linear-gradient(45deg, #b8860b, #d4af37);
+        transform: translateY(-2px);
+      }
+
+      .next-button:disabled {
+        background: #666;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .game-over {
+        text-align: center;
+        padding: 40px;
+        background: rgba(0, 0, 0, 0.6);
+        border-radius: 15px;
+        border: 2px solid #d4af37;
+      }
+
+      .game-over h2 {
+        color: #d4af37;
+        font-size: 2em;
+        margin-bottom: 20px;
+      }
+
+      .final-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin: 20px 0;
+      }
+
+      .stat-card {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+      }
+
+      .restart-button {
+        background: linear-gradient(45deg, #8b4513, #a0522d);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        font-size: 1.2em;
+        border-radius: 25px;
+        cursor: pointer;
+        margin-top: 20px;
+        transition: all 0.3s ease;
+      }
+
+      .restart-button:hover {
+        background: linear-gradient(45deg, #a0522d, #8b4513);
+        transform: translateY(-2px);
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 4px;
+        margin: 10px 0;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #d4af37, #b8860b);
+        transition: width 0.5s ease;
+        position: relative;
+      }
+
+      .progress-fill::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        animation: shimmer 2s infinite;
+      }
+
+      @keyframes shimmer {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(100%);
+        }
+      }
+
+      .scenario-counter {
+        text-align: center;
+        margin-bottom: 15px;
+        color: #d4af37;
+        font-size: 0.9em;
+      }
+
+      .resource-change {
+        position: absolute;
+        font-weight: bold;
+        font-size: 0.8em;
+        pointer-events: none;
+        z-index: 10;
+        animation: floatUp 1.5s ease-out forwards;
+      }
+
+      @keyframes floatUp {
+        0% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+      }
+
+      .resource-change.positive {
+        color: #4caf50;
+      }
+
+      .resource-change.negative {
+        color: #f44336;
+      }
+
+      .philosophy-change {
+        position: absolute;
+        font-weight: bold;
+        font-size: 0.7em;
+        pointer-events: none;
+        z-index: 10;
+        animation: floatUp 1.5s ease-out forwards;
+        color: #d4af37;
+      }
+
+      .achievement {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: linear-gradient(45deg, #d4af37, #b8860b);
+        color: #2c1810;
+        padding: 15px 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        transform: translateX(400px);
+        transition: transform 0.5s ease;
+        z-index: 1000;
+        max-width: 300px;
+      }
+
+      .achievement.show {
+        transform: translateX(0);
+      }
+
+      .achievement h4 {
+        margin: 0 0 5px 0;
+        font-size: 1.1em;
+      }
+
+      .achievement p {
+        margin: 0;
+        font-size: 0.9em;
+      }
+
+      .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 2000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .loading-overlay.show {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .loading-spinner {
+        width: 50px;
+        height: 50px;
+        border: 3px solid rgba(212, 175, 55, 0.3);
+        border-top: 3px solid #d4af37;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .game-area {
+          grid-template-columns: 1fr;
+        }
+
+        .header h1 {
+          font-size: 2em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>战国百家争鸣</h1>
+        <p>君主治国模拟器 - 在乱世中塑造你的国家文化</p>
+      </div>
+
+      <div id="gameArea" class="game-area">
+        <div class="resources-panel">
+          <h3>📊 国家资源</h3>
+          <div class="resource-item">
+            <span>❤️ 民心</span>
+            <span id="peopleSupport">80</span>
+          </div>
+          <div class="resource-item">
+            <span>⚖️ 秩序</span>
+            <span id="order">75</span>
+          </div>
+          <div class="resource-item">
+            <span>💰 国库</span>
+            <span id="treasury">60</span>
+          </div>
+          <div class="resource-item">
+            <span>⚔️ 军力</span>
+            <span id="military">70</span>
+          </div>
+          <div class="resource-item">
+            <span>🎭 文化</span>
+            <span id="culture">50</span>
+          </div>
+
+          <div class="philosophy-panel">
+            <h3>🎓 思想倾向</h3>
+            <div class="philosophy-item">
+              <span>儒家</span>
+              <div class="progress-bar">
+                <div
+                  class="progress-fill"
+                  id="confucianProgress"
+                  style="width: 0%"
+                ></div>
+              </div>
+            </div>
+            <div class="philosophy-item">
+              <span>法家</span>
+              <div class="progress-bar">
+                <div
+                  class="progress-fill"
+                  id="legalistProgress"
+                  style="width: 0%"
+                ></div>
+              </div>
+            </div>
+            <div class="philosophy-item">
+              <span>道家</span>
+              <div class="progress-bar">
+                <div
+                  class="progress-fill"
+                  id="taoistProgress"
+                  style="width: 0%"
+                ></div>
+              </div>
+            </div>
+            <div class="philosophy-item">
+              <span>墨家</span>
+              <div class="progress-bar">
+                <div
+                  class="progress-fill"
+                  id="mohistProgress"
+                  style="width: 0%"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scenario-panel">
+          <div id="scenarioContent">
+            <div
+              class="scenario-counter"
+              id="scenarioCounter"
+              style="display: none"
+            >
+              第 <span id="currentScenarioNum">1</span> 关 / 共
+              <span id="totalScenarios">10</span> 关
+            </div>
+            <div class="scenario-title" id="scenarioTitle">
+              欢迎来到战国时代
+            </div>
+            <div class="scenario-description" id="scenarioDescription">
+              您是一位中等实力的君主，面对强敌环伺的战国乱世。每一个决策都将影响您的国家命运和思想倾向。请谨慎选择，在百家争鸣的时代中塑造属于您的治国之道。
+            </div>
+            <div class="options" id="optionsContainer">
+              <div class="option" onclick="startGame()">开始治国</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="gameOverArea" class="game-over" style="display: none">
+        <h2 id="gameOverTitle">游戏结束</h2>
+        <div id="finalStats" class="final-stats"></div>
+        <div id="gameOverDescription"></div>
+        <button class="restart-button" onclick="restartGame()">重新开始</button>
+      </div>
+
+      <!-- 成就通知 -->
+      <div id="achievementContainer"></div>
+
+      <!-- 加载覆盖层 -->
+      <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+      </div>
+    </div>
+
+    <script>
+      // 游戏状态
+      let gameState = {
+        currentScenario: 0,
+        resources: {
+          peopleSupport: 80,
+          order: 75,
+          treasury: 60,
+          military: 70,
+          culture: 50,
+        },
+        philosophy: {
+          confucian: 0,
+          legalist: 0,
+          taoist: 0,
+          mohist: 0,
+        },
+        gameEnded: false,
+        achievements: [],
+        totalScenarios: 0,
+      };
+
+      // 成就系统
+      const achievements = [
+        {
+          id: "first_decision",
+          title: "初试锋芒",
+          description: "做出第一个治国决策",
+          condition: (state) => state.currentScenario >= 1,
+        },
+        {
+          id: "high_people_support",
+          title: "民心所向",
+          description: "民心达到90以上",
+          condition: (state) => state.resources.peopleSupport >= 90,
+        },
+        {
+          id: "high_treasury",
+          title: "富甲一方",
+          description: "国库达到90以上",
+          condition: (state) => state.resources.treasury >= 90,
+        },
+        {
+          id: "high_military",
+          title: "军威赫赫",
+          description: "军力达到90以上",
+          condition: (state) => state.resources.military >= 90,
+        },
+        {
+          id: "confucian_master",
+          title: "儒家大师",
+          description: "儒家思想倾向达到80以上",
+          condition: (state) => state.philosophy.confucian >= 80,
+        },
+        {
+          id: "legalist_master",
+          title: "法家大师",
+          description: "法家思想倾向达到80以上",
+          condition: (state) => state.philosophy.legalist >= 80,
+        },
+        {
+          id: "taoist_master",
+          title: "道家大师",
+          description: "道家思想倾向达到80以上",
+          condition: (state) => state.philosophy.taoist >= 80,
+        },
+        {
+          id: "mohist_master",
+          title: "墨家大师",
+          description: "墨家思想倾向达到80以上",
+          condition: (state) => state.philosophy.mohist >= 80,
+        },
+        {
+          id: "balanced_ruler",
+          title: "平衡之君",
+          description: "所有资源都在40-90之间",
+          condition: (state) => {
+            const resources = Object.values(state.resources);
+            return resources.every((r) => r >= 40 && r <= 90);
+          },
+        },
+        {
+          id: "philosophy_master",
+          title: "思想大师",
+          description: "所有思想倾向都达到50以上",
+          condition: (state) => {
+            const philosophies = Object.values(state.philosophy);
+            return philosophies.every((p) => p >= 50);
+          },
+        },
+      ];
+
+      // 决策场景数据
+      const scenarios = [
+        {
+          title: "商鞅变法之争",
+          description:
+            "秦国商鞅在您的国家推行变法，主张“废井田，开阡陌”，废除世卿世禄制，实行军功爵制。朝中大臣激烈争论：儒家学者认为这违背了周礼传统，法家支持者认为这是富国强兵之道，墨家则关注平民利益。",
+          options: [
+            {
+              text: "支持变法，推行法治（法家强权）",
+              effects: {
+                order: 25,
+                military: 25, 
+                treasury: 15,
+                peopleSupport: -20,
+                legalist: 30,
+              },
+              description:
+                "您选择了法家变法：国家成为了高效的战争机器，军队锐不可当，但百姓在严密的法网下战战兢兢。",
+              source: "《史记·商君列传》",
+              background:
+                "商鞅变法通过法律强制力改变了社会结构，奠定了秦统一的基础。",
+            },
+            {
+              text: "坚守周礼，仁政治国（儒家仁政）",
+              effects: {
+                culture: 20,
+                peopleSupport: 25,
+                order: -5,
+                military: -10,
+                treasury: -20,
+                confucian: 30,
+                
+              },
+              description:
+                "您选择了坚守传统：百姓爱戴您的仁德，文化氛围浓厚，但在虎狼之侧，您的财力与军力捉襟见肘。",
+              source: "《孟子·梁惠王上》",
+              background:
+                "孟子提倡仁政，认为“仁者无敌”，但在列强环伺的战国，这一理想面临严峻挑战。",
+            },
+            {
+              text: "反对严法，主张节用以利民（墨家兼爱）",
+              effects: {
+                peopleSupport: 20,
+                treasury: 15,
+                culture: 0,
+                military: -5,
+                mohist: 25,
+                order: -10
+              },
+              description:
+                "您采纳墨家主张，反对以严刑峻法立威，并削减不必要的战争开支以惠及平民。此举深得民心，国库亦因节俭而充实，但军力与法令的威严有所削弱。",
+              source: "《墨子·节用》、《墨子·非攻》",
+              background:
+                "墨家从平民利益出发，其“节用”主张反对为战争服务的巨额消耗；‘兼爱’思想反对严刑立威。这与商鞅变法的军国主义与严刑导向根本冲突。",
+            },
+          ],
+        },
+        {
+          title: "孟子见梁惠王",
+          description:
+            "孟子来到您的国家，向您阐述“仁政”思想，主张“民为贵，社稷次之，君为轻”。同时，法家学者韩非子也来游说，主张“法不阿贵，绳不挠曲”的法治思想。您需要选择治国理念。",
+          options: [
+            {
+              text: "采纳孟子仁政，以民为本（儒家仁政）",
+              effects: {
+                peopleSupport: 30,
+                culture: 20,
+                treasury: -25,
+                confucian: 30,
+              },
+              description:
+                "您开启了王道仁政，大幅减免赋税与刑罚。虽然国库因此日渐空虚，争霸的图谋被迫搁置，但国内夜不闭户，百姓将您视为再生父母，传颂君恩。",
+              source: "《孟子·尽心下》",
+              background:
+                "孟子提出“民贵君轻”思想，主张以民为本的仁政，反对暴政和战争。",
+            },
+            {
+              text: "采用韩非法治，严刑峻法（法家集权）",
+              effects: {
+                order: 30,
+                military: 20,
+                peopleSupport: -20,
+                legalist: 30,
+              },
+              description:
+                "您化身为冷酷的执剑人，将君王权术与严刑峻法推向极致。朝堂再无异声，国家政令畅通无阻，但百姓在重压下敢怒不敢言，君臣之间唯剩利益与恐惧。",
+              source: "《韩非子·有度》",
+              background:
+                "韩非子主张“法不阿贵”，认为法律面前人人平等，通过严刑峻法维护秩序。",
+            },
+            {
+              text: "主张无为，顺应人性自然（道家自然）",
+              effects: {
+                peopleSupport: 15,
+                order: 5,
+                culture: 15,
+                treasury: 5,
+                taoist: 25,
+              },
+              description:
+                "您对孟子的“性善”与韩非的“性恶”皆不置可否，认为“法令滋彰，盗贼多有”。您选择减少干预，让百姓依其本性生活。社会在宽松的环境中自然达成和谐，国库亦因征敛轻薄而渐丰。",
+              source: "《老子·道德经》",
+              background:
+                "面对人性善恶之争，道家提供第三条道路：既不似儒家坚信性善而倡德化，也不似法家认定性恶而施严刑，而是主张“道法自然”，认为最好的治理是减少对人性自然的干预与塑造。",
+            },
+          ],
+        },
+        {
+          title: "墨子止楚攻宋",
+          description:
+            "楚国准备攻打宋国，墨子闻讯后日夜兼程赶到楚国，与公输盘进行攻防演练，最终说服楚王放弃攻宋。现在您的国家面临类似情况，需要决定是否支持墨子的“非攻”思想。",
+          options: [
+            {
+              text: "践行非攻，并精研守城之术（墨家非攻）",
+              effects: {
+                peopleSupport: 15,
+                culture: 10,
+                treasury: -5,  
+                military: 5,
+                mohist: 30,
+              },
+              description:
+                "您不仅在外交上秉承“非攻”原则，更支持墨家子弟研发守城器械。国家树立了和平形象且自保能力增强，形成了重实用的技术文化，但研发耗费不菲。",
+              source: "《墨子·公输》、《墨子·备城门》",
+              background:
+                "墨子不仅是反战思想家，也是卓越的军事工程师。其“非攻”与积极的防御准备是一体两面，体现了墨家务实精神。",
+            },
+            {
+              text: "支持战争，以战止战（法家强权）",
+              effects: {
+                military: 25,
+                order: 15,
+                peopleSupport: -10,
+                legalist: 25,
+              },
+              description: "您选择了以战止战的策略，军力大增，但民众负担加重。",
+              source: "《韩非子·五蠹》",
+              background:
+                "法家认为战争是维护国家利益的重要手段，主张“以战止战”。",
+            },
+            {
+              text: "保持中立，静观其变（道家无为）",
+              effects: { peopleSupport: 5, culture: 10, taoist: 20 },
+              description:
+                "您选择了中立政策，避免了战争，体现了道家的无为思想。",
+              source: "《老子·道德经》",
+              background:
+                "道家主张“无为而治”，认为最好的策略是顺应自然，不主动挑起争端。",
+            },
+          ],
+        },
+        {
+          title: "庄子与惠施的濠梁之辩",
+          description:
+            "庄子与惠施在濠梁之上观鱼，就“鱼之乐”展开辩论。惠施认为“子非鱼，安知鱼之乐”，庄子反驳“子非我，安知我不知鱼之乐”。现在您的国家面临思想争鸣，需要决定如何对待不同的学术观点。",
+          options: [
+            {
+              text: "允许自由辩论，百家争鸣（道家包容）",
+              effects: {
+                culture: 35,
+                peopleSupport: 15,
+                order: -15,
+                taoist: 25,
+              },
+              description:
+                "您选择了允许自由辩论，文化繁荣，但社会秩序有所松动。",
+              source: "《庄子·秋水》",
+              background:
+                "庄子主张“齐物论”，认为万物平等，应该包容不同的观点和思想。",
+            },
+            {
+              text: "统一思想，禁止异端（法家集权）",
+              effects: {
+                order: 30,
+                culture: -20,
+                peopleSupport: -10,
+                legalist: 25,
+                military: 10
+              },
+              description: "您选择了统一思想，社会秩序井然，但文化发展受限。",
+              source: "《韩非子·五蠹》",
+              background:
+                "法家主张“以法为教”，认为应该统一思想，禁止异端邪说。",
+            },
+            {
+              text: "设立学宫，有序辩论（儒家礼制）",
+              effects: {
+                culture: 20,
+                order: 10,
+                peopleSupport: 10,
+                confucian: 22,
+              },
+              description:
+                "您以“礼”为准绳，设立稷下学宫。百家学者在朝廷划定的边界内和而不同地探讨大道。温和的文化沙龙维系了体面的繁荣，却也过滤掉了最具有颠覆性的真知灼见。",
+              source: "《论语·子路》",
+              background:
+                "孔子提出“君子和而不同”，主张在承认差异的前提下维持秩序；孟子则在《公孙丑》中强调礼制的规范作用。",
+            },
+          ],
+        },
+        {
+          title: "荀子性恶论之争",
+          description:
+            "荀子提出“性恶论”，认为“人之性恶，其善者伪也”，主张通过礼法教化来改造人性。孟子则坚持“性善论”，认为“人皆有不忍人之心”。您的国家需要决定采用哪种人性观来制定政策。",
+          options: [
+            {
+              text: "采纳荀子“礼法并用”，化性起伪（儒法融合）",
+              effects: {
+                order: 20,
+                culture: 20,
+                peopleSupport: 0,
+                legalist: 15,
+                confucian: 10,
+              },
+              description: "您采纳了荀子的“礼法并用”。虽然承认人性有幽暗之处，但您更相信后天教化的力量。法律划定了底线，礼仪提升了格调，国家在严谨的秩序中显露出勃勃生机，教育成为了改变国运的基石。",
+              source: "《荀子·性恶》",
+              background:
+                "荀子主张“礼法并施”，认为人性需要通过后天的学习（伪）来改造。这一思想开启了此后两千年“外儒内法”的治理先河。",
+            },
+            {
+              text: "坚持孟子性善论，以德化民（儒家理想）",
+              effects: {
+                peopleSupport: 25,
+                culture: 20,
+                order: -10,
+                confucian: 30,
+              },
+              description: "您选择了孟子的性善论：相信人心皆有“四端”，主张通过道德引领和宽厚的仁政来感化民众。",
+              source: "《孟子·告子上》",
+              background:
+                "孟子认为人性本善，治理国家应像保护泉水一样引导人的善性，反对暴政，强调君主的道德修养。",
+            },
+            {
+              text: "顺其自然，无为而治（道家自然）",
+              effects: {
+                peopleSupport: 10,
+                culture: 10,
+                order: -5,
+                taoist: 22,
+              },
+              description:
+                "您选择了顺其自然，让民众按照本性发展，体现了道家思想。",
+              source: "《老子·道德经》",
+              background:
+                "道家认为应该顺应人的自然本性，不过度干预，让事物自然发展。",
+            },
+          ],
+        },
+        {
+          title: "苏秦张仪合纵连横",
+          description:
+            "苏秦主张“合纵”，联合六国抗秦；张仪主张“连横”，与秦国结盟。两人在您的朝廷中激烈辩论，各自阐述外交策略的利弊。您需要选择支持哪一方的外交政策。",
+          options: [
+            {
+              text: "主张非攻，斡旋调停（墨家兼爱）",
+              effects: {
+                military: 0,
+                culture: 25, 
+                peopleSupport: 10,
+                treasury: -20,
+                order: 5,
+                mohist: 25,
+              },
+              description:
+                "您以“兼爱”为旗帜，不加入任何军事同盟，而是主动斡旋于列国之间，试图以道义消弭战端。国家赢得了极高的国际声望，但无休止的调停耗资巨大。",
+              source: "《墨子·非攻》",
+              background:
+                "墨家“非攻”主张反对一切不义之战，其理想是超越国家利益进行国际调解。这需要巨大的政治与财力投入，是一种理想主义的外交尝试。",
+            },
+            {
+              text: "支持张仪连横，与秦结盟（法家务实）",
+              effects: { treasury: 20, military: -10, order: 15, legalist: 22 },
+              description: "您采纳了张仪的连横之策，通过屈事强秦换取了短暂的喘息与金帛赏赐。国库虽丰，但将士因不战而和导致斗志消磨，依附强权亦让国家主权受损。",
+              source: "《战国策·魏策》",
+              background:
+                "张仪主张“连横”，认为应该与强国结盟以求自保，体现了法家的务实精神。",
+            },
+            {
+              text: "保持中立，静观其变（道家无为）",
+              effects: {
+                culture: 15,
+                peopleSupport: 15,
+                treasury: 5,
+                taoist: 20,
+              },
+              description:
+                "您选择了中立政策，避免了卷入大国纷争，体现了道家智慧。",
+              source: "《老子·道德经》",
+              background:
+                "道家主张“无为而治”，认为最好的外交策略是保持中立，不主动卷入纷争。",
+            },
+          ],
+        },
+        {
+          title: "庄子“顺应天时”理论",
+          description:
+            "战国道家代表庄子主张“顺应天时”，认为国家的生产、资源调度需契合自然节律（如依节气安排农耕、按时令调配物资）；同时，墨家学者提出“节用”思想，主张节俭反对奢侈。您的国家需要决定采用哪种经济理念。",
+          options: [
+            {
+              text: "顺应天时，依自然节律治产（道家自然）",
+              effects: {
+                culture: 25,
+                peopleSupport: 10,
+                treasury: 5,
+                taoist: 25,
+              },
+              description:
+                "您选择了庄子的顺应天时理论，农耕生产契合自然节律，民众对时令、节气等自然规律的认知更为深入，生产效率有所提升。",
+              source: "《庄子·秋水》",
+              background:
+                "庄子主张顺应天时，认为人类社会的生产与治理应遵循自然节律，不可违背。",
+            },
+            {
+              text: "推行节用，反对奢侈（墨家实用）",
+              effects: {
+                treasury: 30,
+                peopleSupport: 15,
+                culture: -15,
+                mohist: 28,
+              },
+              description: "您下令废止一切钟鸣鼎食与厚葬靡费，君臣与百姓同穿粗布麻衣。这种极度禁欲的做派让国库迅速充实，底层温饱无虞，但也致使国家的艺术、音乐等文化活动彻底停滞。",
+              source: "《墨子·节用》",
+              background:
+                "墨家主张“节用”，认为应该节俭反对奢侈，将资源用于民生和国防。",
+            },
+            {
+              text: "奖励耕战，重农抑商（法家集权）",
+              effects: { treasury: 20, military: 30, order: 10, legalist: 22 ,peopleSupport: -15},
+              description:
+                "您选择了重农抑商，通过奖励耕织和战争，国库迅速充盈，军队战斗力大幅提升，但也压制了民间活力的多样性。",
+              source: "《韩非子·五蠹》",
+              background:
+                "法家韩非子在《五蠹》中将商人列为“五蠹”之一，主张通过“重农”积累战争物资，通过“抑商”将人口束缚在土地上。",
+            },
+          ],
+        },
+        {
+          title: "公孙龙坚白论",
+          description:
+            "公孙龙提出“坚白论”，认为“坚”与“白”是石头的分离属性（即“离坚白”）；墨家《墨经》对此展开辩论，主张“坚白相盈”（属性不可分离），此逻辑之争在朝中引发热议。您需决定如何回应这类思辨：",
+          options: [
+            {
+              text: "探究逻辑思辨，研讨坚白之辩（墨家墨辩）",
+              effects: { culture: 30, peopleSupport: 10, order: 0, mohist: 25 },
+              description:
+                "您选择了支持名辩之学，逻辑思辨在朝野盛行，民众开始注重言辞的严密性与公正性。",
+              source: "《公孙龙子·坚白论》、《墨经·经上》",
+              background:
+                "墨家《墨经》通过辩论“坚白”属性，旨在训练逻辑思维，维护“兼爱”主张的严密性，是早期科学思维的萌芽。",
+            },
+            {
+              text: "反对空谈，注重实用（法家务实）",
+              effects: { order: 20, treasury: 10, culture: -10, legalist: 22 },
+              description:
+                "您选择了反对空谈，注重实用，社会秩序井然，军力增强。",
+              source: "《韩非子·五蠹》",
+              background: "法家认为应该反对空谈，注重实际效果，强调学以致用。",
+            },
+            {
+              text: "齐物无辩，任其自然（道家齐物）",
+              effects: {
+                culture: 20,
+                peopleSupport: 15,
+                order: -5,
+                taoist:25 ,
+              },
+              description:
+                "您选择了道家“齐物无辩”，文化增、秩序微降，得多元而失小序。",
+              source: "《庄子·秋水》",
+              background:
+                "道家认为“无绝对是非，不执着争辩”，“万物齐一，不辩是非”。",
+            },
+          ],
+        },
+        {
+          title: "吕不韦《吕氏春秋》",
+          description:
+            "吕不韦组织门客编撰《吕氏春秋》，主张“兼收并蓄”，融合各家学说。同时，有人主张“罢黜百家，独尊一家”，还有人提出“道法自然”。您的国家需要决定采用哪种文化政策。",
+          options: [
+            {
+              text: "支持兼收并蓄，百家争鸣（杂家包容）",
+              effects: {
+                culture: 40,
+                peopleSupport: 15,
+                order: -10,
+                treasury: -10,
+              },
+              description:
+                "您效仿吕不韦礼贤下士，使诸子百家汇聚一堂。不同的思想在您的国土上交织碰撞，诞生了包罗万象的百科全书，但也因思想不一，导致国家在执行重大法令时政出多门。",
+              source: "《吕氏春秋·序意》",
+              background:
+                "《吕氏春秋》主张“兼收并蓄”，认为应该吸收各家学说的长处，体现了杂家的包容精神。",
+            },
+            {
+              text: "以法为教，以吏为师（法家集权）",
+              effects: {
+                order: 35,
+                culture: -25,
+                peopleSupport: -15,
+                legalist: 25,
+                military: 20,
+              },
+              description: "您选择了严禁私学，规定法律即是教材，官吏即是老师。社会秩序达到极限，但文化多样性彻底消失。",
+              source: "《韩非子·五蠹》",
+              background:
+                "法家主张“禁游学之民”，认为民众不应有私人思想，应完全服从国家法律。",
+            },
+            {
+              text: "道法自然，顺其自然（道家无为）",
+              effects: {
+                peopleSupport: 25,
+                culture: 20,
+                order: -5,
+                taoist: 28,
+              },
+              description: "您放下了权力的傲慢，对思想文化采取彻底的“不干预”态度。各类学说在无约束中如野草般恣意疯长，民众获得了极大的精神自由，但朝廷也因此失去了统一思想的绝对权威。",
+              source: "《老子·道德经》",
+              background:
+                "道家主张“道法自然”，认为应该顺应自然规律，不过度干预文化发展。",
+            },
+          ],
+        },
+        {
+          title: "最终决战：百家争鸣的终结",
+          description:
+            "秦国统一在即，这是决定百家争鸣命运的关键时刻。您可以选择：支持法家统一思想，结束争鸣；坚持百家争鸣，维护思想自由；或者顺应历史潮流，让思想自然发展。",
+          options: [
+            {
+              text: "支持法家统一，结束争鸣（法家集权）",
+              effects: {
+                order: 25,
+                military: 25,
+                peopleSupport: -15,
+                legalist: 30,
+              },
+              description:
+                "您以暴风骤雨之势荡平百家，天下车同轨、书同文。国家化为一台登峰造极的战争机器，无与伦比的武力令六国战栗臣服，但生机勃勃的先秦精神火种也在这铁腕大一统中黯然熄灭。",
+              source: "《韩非子·五蠹》",
+              background:
+                "法家主张“以法为教”，通过政令统一思想，这一理念对后世治理产生了深远影响。",
+            },
+            {
+              text: "主张追求思想统一于“兼爱非攻”（墨家兼爱非攻）",
+              effects: {
+                treasury: 15,
+                culture: -20,
+                peopleSupport: 25,
+                order: 15,
+                mohist: 35,
+              },
+              description:
+                "您建立了一个如同严密机器般的墨者社会。人人兼爱，绝对尚同。社会消灭了奢侈与争斗，但同时也失去了斑斓的文化色彩与个人自由，思想在大一统的纪律下变得单一而刚硬。",
+              source: "《墨子·兼爱》,《墨子·尚同》，《墨子·非儒》",
+              background:
+                "墨家主张实用主义，思想统一，反对“人各有其见”",
+            },
+            {
+              text: "顺应自然，道法自然（道家无为）",
+              effects: {
+                peopleSupport: 25,
+                culture: 30,
+                order: -5,
+                taoist: 35,
+              },
+              description:
+                "“您在统一的黄昏拒绝了思想的枷锁。这是一个没有绝对权威的自由国度，虽无坚不可摧的大一统凝聚力，却将先秦最璀璨夺目的思想火种，原封不动地留给了后世。",
+              source: "《老子·道德经》",
+              background:
+                "道家主张“道法自然”，认为应该顺应历史规律，让思想自然发展。",
+            },
+          ],
+        },
+      ];
+
+      // 初始化游戏
+      function initGame() {
+        gameState = {
+          currentScenario: 0,
+          resources: {
+            peopleSupport: 80,
+            order: 75,
+            treasury: 60,
+            military: 70,
+            culture: 50,
+          },
+          philosophy: {
+            confucian: 0,
+            legalist: 0,
+            taoist: 0,
+            mohist: 0,
+          },
+          gameEnded: false,
+          achievements: [],
+          totalScenarios: scenarios.length,
+        };
+        updateDisplay();
+        updateScenarioCounter();
+      }
+
+      // 开始游戏
+      function startGame() {
+        initGame();
+        showScenario(0);
+      }
+
+      // 显示场景
+      function showScenario(index) {
+        if (index >= scenarios.length) {
+          endGame();
+          return;
+        }
+
+        // 显示加载效果
+        showLoading();
+
+        setTimeout(() => {
+          const scenario = scenarios[index];
+          document.getElementById("scenarioTitle").textContent = scenario.title;
+          document.getElementById("scenarioDescription").textContent =
+            scenario.description;
+
+          const optionsContainer = document.getElementById("optionsContainer");
+          optionsContainer.innerHTML = "";
+
+          scenario.options.forEach((option, i) => {
+            const optionElement = document.createElement("div");
+            optionElement.className = "option";
+            optionElement.textContent = option.text;
+            optionElement.onclick = () => selectOption(option, index);
+            optionsContainer.appendChild(optionElement);
+          });
+
+          // 更新场景计数器
+          updateScenarioCounter();
+
+          // 隐藏加载效果
+          hideLoading();
+        }, 500);
+      }
+
+      // 更新场景计数器
+      function updateScenarioCounter() {
+        const counter = document.getElementById("scenarioCounter");
+        const currentNum = document.getElementById("currentScenarioNum");
+        const totalNum = document.getElementById("totalScenarios");
+
+        if (gameState.currentScenario > 0) {
+          counter.style.display = "block";
+          currentNum.textContent = gameState.currentScenario + 1;
+          totalNum.textContent = gameState.totalScenarios;
+        } else {
+          counter.style.display = "none";
+        }
+      }
+
+      // 显示加载效果
+      function showLoading() {
+        document.getElementById("loadingOverlay").classList.add("show");
+      }
+
+      // 隐藏加载效果
+      function hideLoading() {
+        document.getElementById("loadingOverlay").classList.remove("show");
+      }
+
+      // 选择选项
+      function selectOption(option, scenarioIndex) {
+        if (gameState.gameEnded) return;
+
+        // 播放点击音效
+        playClickSound();
+
+        // 记录变化前的值
+        const oldResources = { ...gameState.resources };
+        const oldPhilosophy = { ...gameState.philosophy };
+
+        // 应用效果
+        Object.keys(option.effects).forEach((key) => {
+          if (gameState.resources[key] !== undefined) {
+            gameState.resources[key] = Math.max(
+              0,
+              Math.min(100, gameState.resources[key] + option.effects[key])
+            );
+          } else if (gameState.philosophy[key] !== undefined) {
+            gameState.philosophy[key] = Math.max(
+              0,
+              Math.min(100, gameState.philosophy[key] + option.effects[key])
+            );
+          }
+        });
+
+        // 显示数值变化动画
+        showResourceChanges(oldResources, gameState.resources);
+        showPhilosophyChanges(oldPhilosophy, gameState.philosophy);
+
+        // 显示后果
+        const consequence = document.createElement("div");
+        consequence.className = "consequence show";
+        consequence.innerHTML = `
+          <div style="margin-bottom: 10px;">${option.description}</div>
+          <div style="border-top: 1px solid #d4af37; padding-top: 10px; margin-top: 10px;">
+            <div style="color: #d4af37; font-weight: bold; margin-bottom: 5px;">📚 资料来源：</div>
+            <div style="margin-bottom: 10px;">${option.source}</div>
+            <div style="color: #d4af37; font-weight: bold; margin-bottom: 5px;">📖 来龙去脉：</div>
+            <div>${option.background}</div>
+          </div>
+        `;
+        document.getElementById("optionsContainer").appendChild(consequence);
+
+        // 更新显示
+        updateDisplay();
+
+        // 检查成就
+        checkAchievements();
+
+        // 禁用选项
+        const options = document.querySelectorAll(".option");
+        options.forEach((opt) => (opt.style.pointerEvents = "none"));
+
+        // 显示下一步按钮
+        setTimeout(() => {
+          const nextButton = document.createElement("button");
+          nextButton.className = "next-button";
+          nextButton.textContent = "继续";
+          nextButton.onclick = () => {
+            gameState.currentScenario++;
+            showScenario(gameState.currentScenario);
+          };
+          document.getElementById("optionsContainer").appendChild(nextButton);
+        }, 1000);
+      }
+
+      // 显示资源变化动画
+      function showResourceChanges(oldValues, newValues) {
+        Object.keys(newValues).forEach((key) => {
+          const change = newValues[key] - oldValues[key];
+          if (change !== 0) {
+            const element = document.getElementById(key);
+            if (element) {
+              const changeElement = document.createElement("div");
+              changeElement.className = `resource-change ${
+                change > 0 ? "positive" : "negative"
+              }`;
+              changeElement.textContent = `${change > 0 ? "+" : ""}${change}`;
+              changeElement.style.left = element.offsetLeft + "px";
+              changeElement.style.top = element.offsetTop + "px";
+              element.parentElement.style.position = "relative";
+              element.parentElement.appendChild(changeElement);
+
+              setTimeout(() => {
+                changeElement.remove();
+              }, 1500);
+            }
+          }
+        });
+      }
+
+      // 显示思想变化动画
+      function showPhilosophyChanges(oldValues, newValues) {
+        Object.keys(newValues).forEach((key) => {
+          const change = newValues[key] - oldValues[key];
+          if (change !== 0) {
+            const element = document.getElementById(key + "Progress");
+            if (element) {
+              const changeElement = document.createElement("div");
+              changeElement.className = "philosophy-change";
+              changeElement.textContent = `+${change}`;
+              changeElement.style.left = element.offsetLeft + "px";
+              changeElement.style.top = element.offsetTop + "px";
+              element.parentElement.style.position = "relative";
+              element.parentElement.appendChild(changeElement);
+
+              setTimeout(() => {
+                changeElement.remove();
+              }, 1500);
+            }
+          }
+        });
+      }
+
+      // 检查成就
+      function checkAchievements() {
+        // 创建一个临时状态，用于检查第一个决策成就
+        // 因为 currentScenario 在点击继续按钮时才增加，所以我们需要临时加1来检查
+        const tempState = {
+          ...gameState,
+          currentScenario: gameState.currentScenario + 1,
+        };
+
+        achievements.forEach((achievement) => {
+          if (!gameState.achievements.includes(achievement.id)) {
+            // 对于第一个决策成就，使用临时状态；其他成就使用实际状态
+            const stateToCheck =
+              achievement.id === "first_decision" ? tempState : gameState;
+            if (achievement.condition(stateToCheck)) {
+              gameState.achievements.push(achievement.id);
+              showAchievement(achievement);
+            }
+          }
+        });
+      }
+
+      // 显示成就
+      function showAchievement(achievement) {
+        const container = document.getElementById("achievementContainer");
+        const achievementElement = document.createElement("div");
+        achievementElement.className = "achievement";
+        achievementElement.innerHTML = `
+          <h4>🏆 ${achievement.title}</h4>
+          <p>${achievement.description}</p>
+        `;
+
+        container.appendChild(achievementElement);
+
+        // 播放成就音效（使用Web Audio API）
+        playAchievementSound();
+
+        // 显示动画
+        setTimeout(() => {
+          achievementElement.classList.add("show");
+        }, 100);
+
+        // 自动隐藏
+        setTimeout(() => {
+          achievementElement.classList.remove("show");
+          setTimeout(() => {
+            achievementElement.remove();
+          }, 500);
+        }, 3000);
+      }
+
+      // 播放成就音效
+      function playAchievementSound() {
+        try {
+          const audioContext = new (window.AudioContext ||
+            window.webkitAudioContext)();
+          const oscillator = audioContext.createOscillator();
+          const gainNode = audioContext.createGain();
+
+          oscillator.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+
+          oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+          oscillator.frequency.setValueAtTime(
+            659.25,
+            audioContext.currentTime + 0.1
+          ); // E5
+          oscillator.frequency.setValueAtTime(
+            783.99,
+            audioContext.currentTime + 0.2
+          ); // G5
+
+          gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(
+            0.01,
+            audioContext.currentTime + 0.5
+          );
+
+          oscillator.start(audioContext.currentTime);
+          oscillator.stop(audioContext.currentTime + 0.5);
+        } catch (e) {
+          // 如果音频API不可用，静默失败
+        }
+      }
+
+      // 播放点击音效
+      function playClickSound() {
+        try {
+          const audioContext = new (window.AudioContext ||
+            window.webkitAudioContext)();
+          const oscillator = audioContext.createOscillator();
+          const gainNode = audioContext.createGain();
+
+          oscillator.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+
+          oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+          oscillator.frequency.exponentialRampToValueAtTime(
+            400,
+            audioContext.currentTime + 0.1
+          );
+
+          gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(
+            0.01,
+            audioContext.currentTime + 0.1
+          );
+
+          oscillator.start(audioContext.currentTime);
+          oscillator.stop(audioContext.currentTime + 0.1);
+        } catch (e) {
+          // 如果音频API不可用，静默失败
+        }
+      }
+
+      // 更新显示
+      function updateDisplay() {
+        // 更新资源显示
+        document.getElementById("peopleSupport").textContent =
+          gameState.resources.peopleSupport;
+        document.getElementById("order").textContent =
+          gameState.resources.order;
+        document.getElementById("treasury").textContent =
+          gameState.resources.treasury;
+        document.getElementById("military").textContent =
+          gameState.resources.military;
+        document.getElementById("culture").textContent =
+          gameState.resources.culture;
+
+        // 更新思想倾向进度条
+        document.getElementById("confucianProgress").style.width =
+          gameState.philosophy.confucian + "%";
+        document.getElementById("legalistProgress").style.width =
+          gameState.philosophy.legalist + "%";
+        document.getElementById("taoistProgress").style.width =
+          gameState.philosophy.taoist + "%";
+        document.getElementById("mohistProgress").style.width =
+          gameState.philosophy.mohist + "%";
+      }
+
+      // 获取资源名称
+      function getResourceName(key) {
+        const names = {
+          peopleSupport: "❤️ 民心",
+          order: "⚖️ 秩序",
+          treasury: "💰 国库",
+          military: "⚔️ 军力",
+          culture: "🎭 文化",
+        };
+        return names[key] || key;
+      }
+
+      // 获取思想名称
+      function getPhilosophyName(key) {
+        const names = {
+          confucian: "儒家",
+          legalist: "法家",
+          taoist: "道家",
+          mohist: "墨家",
+        };
+        return names[key] || key;
+      }
+
+      // 计算最终结果
+      function calculateFinalResult() {
+        const { resources, philosophy } = gameState;
+
+        // 找出主导思想
+        const maxPhilosophy = Math.max(...Object.values(philosophy));
+        const dominantPhilosophy = Object.keys(philosophy).find(
+          (key) => philosophy[key] === maxPhilosophy
+        );
+
+        // 计算综合评分
+        const totalResources = Object.values(resources).reduce(
+          (sum, val) => sum + val,
+          0
+        );
+        const avgResources = totalResources / Object.keys(resources).length;
+
+        let title, description;
+
+        if (avgResources >= 80) {
+          title = "🏆 明君圣主";
+          description =
+            "您以卓越的治国才能，将国家治理得井井有条，成为一代明君！";
+        } else if (avgResources >= 60) {
+          title = "👑 贤明君主";
+          description = "您的治国之道颇有成效，国家在您的治理下稳步发展。";
+        } else if (avgResources >= 40) {
+          title = "⚔️ 守成之君";
+          description = "虽然面临挑战，但您成功维持了国家的稳定。";
+        } else {
+          title = "😔 平庸之君";
+          description = "您的治国之路充满坎坷，国家发展缓慢。";
+        }
+
+        // 根据主导思想添加描述
+        const philosophyDescriptions = {
+          confucian: "您深受儒家思想影响，以仁政治国，重视礼制和道德教化。",
+          legalist: "您推崇法家理念，以法治国，强调秩序和效率。",
+          taoist: "您信奉道家思想，主张无为而治，顺应自然规律。",
+          mohist: "您践行墨家理念，兼爱非攻，注重实用和公平。",
+        };
+
+        if (maxPhilosophy > 30) {
+          description += " " + philosophyDescriptions[dominantPhilosophy];
+        }
+
+        return { title, description };
+      }
+
+      // 重新开始游戏
+      function restartGame() {
+        document.getElementById("gameArea").style.display = "grid";
+        document.getElementById("gameOverArea").style.display = "none";
+        startGame();
+      }
+
+      // 结束游戏
+      function endGame() {
+        gameState.gameEnded = true;
+
+        // 隐藏游戏区域
+        document.getElementById("gameArea").style.display = "none";
+
+        // 显示游戏结束区域
+        const gameOverArea = document.getElementById("gameOverArea");
+        gameOverArea.style.display = "block";
+
+        // 计算最终结果
+        const result = calculateFinalResult();
+
+        document.getElementById("gameOverTitle").textContent = result.title;
+        document.getElementById("gameOverDescription").textContent =
+          result.description;
+
+        // 显示最终统计
+        const finalStats = document.getElementById("finalStats");
+        finalStats.innerHTML = "";
+
+        Object.keys(gameState.resources).forEach((key) => {
+          const statCard = document.createElement("div");
+          statCard.className = "stat-card";
+          statCard.innerHTML = `<h4>${getResourceName(key)}</h4><p>${
+            gameState.resources[key]
+          }</p>`;
+          finalStats.appendChild(statCard);
+        });
+
+        Object.keys(gameState.philosophy).forEach((key) => {
+          const statCard = document.createElement("div");
+          statCard.className = "stat-card";
+          statCard.innerHTML = `<h4>${getPhilosophyName(key)}</h4><p>${
+            gameState.philosophy[key]
+          }%</p>`;
+          finalStats.appendChild(statCard);
+        });
+      }
+    </script>
+  </body>
+</html>
